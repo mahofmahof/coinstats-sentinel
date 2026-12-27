@@ -1,0 +1,12 @@
+import Sentinel
+
+#print axioms Sentinel.totalValue_cons_ge
+#print axioms Sentinel.normalizedWeights_sum_eq_10000
+#print axioms Sentinel.healthFactor_monotone_debt
+#print axioms Sentinel.healthFactor_monotone_collateral
+#print axioms Sentinel.ltv_monotone_debt
+#print axioms Sentinel.liquidationAlert_fail_closed_zero_collateral
+#print axioms Sentinel.concentrationAlert_sound
+#print axioms Sentinel.drawdownAlert_sound_trips_breaker
+#print axioms Sentinel.mcpGate_denies_non_readonly
+#print axioms Sentinel.mcpGate_budget_monotone_and_exhaustion

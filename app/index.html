@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CoinStatsSentinel — Verified Portfolio Risk &amp; MCP Cockpit</title>
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <img src="./icon.svg" alt="CoinStatsSentinel logo" width="38" height="38" class="brand-icon" />
+          <div>
+            <h1>CoinStatsSentinel</h1>
+            <p class="subtitle">Formally Verified Portfolio Risk Kernel &amp; Fail-Closed MCP Cockpit</p>
+          </div>
+        </div>
+        <div class="badge-row" aria-label="Verification status badges">
+          <span class="badge badge-emerald" id="badge-lean">Lean 4.30.0: 10/10 Theorems</span>
+          <span class="badge badge-gold" id="badge-parity">12/12 Byte-Exact Parity</span>
+          <span class="badge badge-slate" id="badge-offline">Offline-Capable • Zero CDN</span>
+        </div>
+      </header>
+
+      <section class="card scenario-bar" aria-label="Preset risk scenarios">
+        <div class="section-head">
+          <h2>Preset Stress Scenarios</h2>
+          <span class="muted">Deterministic integer basis-points engine (10,000 bps = 100.00%)</span>
+        </div>
+        <div class="scenario-buttons" id="scenario-buttons">
+          <button type="button" class="btn btn-secondary active" data-scenario="balanced">Balanced Treasury</button>
+          <button type="button" class="btn btn-secondary" data-scenario="crash">Market Crash (-32%)</button>
+          <button type="button" class="btn btn-secondary" data-scenario="depeg">Stablecoin Depeg</button>
+          <button type="button" class="btn btn-secondary" data-scenario="whale">Whale Concentration (68%)</button>
+          <button type="button" class="btn btn-secondary" data-scenario="liquidation">Liquidation Edge (HF &lt; 1.15x)</button>
+        </div>
+      </section>
+
+      <main class="grid-main">
+        <section class="card" aria-label="Portfolio risk simulator">
+          <div class="section-head">
+            <h2>Portfolio Risk Simulator</h2>
+            <span class="status-pill" id="breaker-pill" data-status="clear">CIRCUIT BREAKER: CLEAR</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <span class="kpi-label">Total Value</span>
+              <strong class="kpi-value" id="kpi-total">$0.00</strong>
+              <span class="kpi-sub" id="kpi-weights-sum">Weights: 0 bps</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Health Factor</span>
+              <strong class="kpi-value" id="kpi-hf">100.00x</strong>
+              <span class="kpi-sub" id="kpi-hf-bps">1000000 bps</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">LTV Ratio</span>
+              <strong class="kpi-value" id="kpi-ltv">0.00%</strong>
+              <span class="kpi-sub" id="kpi-ltv-bps">0 bps</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Max Concentration</span>
+              <strong class="kpi-value" id="kpi-conc">0.00%</strong>
+              <span class="kpi-sub" id="kpi-conc-bps">0 bps</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Peak Drawdown</span>
+              <strong class="kpi-value" id="kpi-dd">0.00%</strong>
+              <span class="kpi-sub" id="kpi-dd-bps">0 bps</span>
+            </div>
+          </div>
+
+          <div class="alert-strip" id="alert-strip">
+            <span class="alert-chip" id="alert-liq">Liquidation Guard: OK</span>
+            <span class="alert-chip" id="alert-conc">Concentration Cap: OK</span>
+            <span class="alert-chip" id="alert-dd">Drawdown Breaker: OK</span>
+          </div>
+
+          <div class="allocation-block">
+            <div class="subhead">
+              <h3>Allocation Conservation (Exact 10,000 bps)</h3>
+            </div>
+            <div class="alloc-bar" id="alloc-bar" aria-label="Portfolio allocation bar"></div>
+            <div class="table-wrap">
+              <table class="data-table" id="asset-table">
+                <thead>
+                  <tr>
+                    <th>Asset</th>
+                    <th>USD Value ($)</th>
+                    <th>Weight (bps)</th>
+                    <th>Share</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="asset-rows"></tbody>
+              </table>
+            </div>
+            <div class="inline-actions">
+              <button type="button" class="btn btn-secondary" id="btn-add-asset">+ Add Asset</button>
+            </div>
+          </div>
+
+          <div class="params-grid">
+            <label class="field">
+              <span>Historical Peak ($)</span>
+              <input type="number" id="input-peak" min="0" step="100" value="10500" />
+            </label>
+            <label class="field">
+              <span>Borrow Debt ($)</span>
+              <input type="number" id="input-debt" min="0" step="100" value="2500" />
+            </label>
+            <label class="field">
+              <span>Liq Threshold (%)</span>
+              <input type="number" id="input-liq-threshold" min="0" max="100" step="1" value="80" />
+            </label>
+            <label class="field">
+              <span>Max Single-Asset Cap (%)</span>
+              <input type="number" id="input-max-conc" min="1" max="100" step="1" value="45" />
+            </label>
+            <label class="field">
+              <span>Max Drawdown Cap (%)</span>
+              <input type="number" id="input-max-dd" min="1" max="100" step="1" value="20" />
+            </label>
+            <label class="field">
+              <span>Min Health Factor (x)</span>
+              <input type="number" id="input-min-hf" min="0.1" max="10" step="0.05" value="1.25" />
+            </label>
+            <label class="field">
+              <span>Max LTV Cap (%)</span>
+              <input type="number" id="input-max-ltv" min="1" max="100" step="1" value="70" />
+            </label>
+          </div>
+          <p class="error-banner" id="sim-error" hidden></p>
+        </section>
+
+        <div class="right-column">
+          <section class="card" aria-label="MCP tool inspector">
+            <div class="section-head">
+              <h2>MCP JSON-RPC 2.0 Inspector</h2>
+              <span class="badge badge-gold" id="mcp-budget-badge">Budget: 12 / 12</span>
+            </div>
+            <p class="muted">
+              Read-only AI agent tools are allowlisted and rate-limited. Unauthorized mutations fail closed without consuming budget.
+            </p>
+            <div class="mcp-controls">
+              <label class="field">
+                <span>Tool / Action</span>
+                <select id="mcp-action-select">
+                  <option value="get_portfolio_risk">get_portfolio_risk (read-only)</option>
+                  <option value="check_liquidation_guard">check_liquidation_guard (read-only)</option>
+                  <option value="evaluate_rebalance_policy">evaluate_rebalance_policy (read-only)</option>
+                  <option value="inspect_coin_metrics">inspect_coin_metrics (read-only)</option>
+                  <option value="execute_trade">execute_trade (blocked mutation)</option>
+                  <option value="transfer_funds">transfer_funds (blocked mutation)</option>
+                  <option value="write_config">write_config (blocked mutation)</option>
+                </select>
+              </label>
+              <div class="mcp-btn-group">
+                <button type="button" class="btn btn-primary" id="btn-mcp-run">Send JSON-RPC</button>
+                <button type="button" class="btn btn-secondary" id="btn-mcp-reset">Reset Budget</button>
+              </div>
+            </div>
+            <label class="field">
+              <span>JSON-RPC 2.0 Request Payload</span>
+              <textarea id="mcp-request" rows="7" spellcheck="false"></textarea>
+            </label>
+            <div class="subhead">
+              <h3>JSON-RPC 2.0 Response</h3>
+              <span class="muted" id="mcp-verdict-label">Ready</span>
+            </div>
+            <pre class="code-box" id="mcp-response">{}</pre>
+          </section>
+
+          <section class="card" aria-label="CoinStats OpenAPI v1 connector">
+            <div class="section-head">
+              <h2>CoinStats OpenAPI v1 Feed</h2>
+              <span class="badge badge-slate" id="coinstats-mode-badge">Offline Fixture Mode</span>
+            </div>
+            <p class="muted">
+              API keys remain in JavaScript memory only and are never saved to storage. Live calls happen only on explicit click.
+            </p>
+            <div class="params-grid params-grid-2">
+              <label class="field">
+                <span>CoinStats X-API-KEY (In-Memory Opt-In)</span>
+                <input type="password" id="input-api-key" autocomplete="off" placeholder="Optional — leave blank for offline fixtures" />
+              </label>
+              <label class="field">
+                <span>Wallet Address (Optional)</span>
+                <input type="text" id="input-wallet-address" autocomplete="off" placeholder="0x... or leave empty for /coins" />
+              </label>
+            </div>
+            <div class="inline-actions">
+              <button type="button" class="btn btn-secondary" id="btn-load-offline">Load Offline Replay Snapshot</button>
+              <button type="button" class="btn btn-gold" id="btn-fetch-live">Fetch Live CoinStats Data</button>
+            </div>
+            <div class="coinstats-summary" id="coinstats-summary">
+              <span class="muted">Click "Load Offline Replay Snapshot" to hydrate simulator from deterministic CoinStats fixtures.</span>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <section class="card witness-panel" aria-label="Lean 4 formal verification witness">
+        <div class="section-head">
+          <h2>Lean 4.30.0 Formal Proof &amp; Parity Witness</h2>
+          <span class="badge badge-emerald" id="witness-summary">10 Theorems • 0 Sorry • 12/12 Parity</span>
+        </div>
+        <div class="witness-grid">
+          <div>
+            <h3>Verified Theorems (`lean/Sentinel.lean`)</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Theorem</th>
+                    <th>Axioms</th>
+                  </tr>
+                </thead>
+                <tbody id="theorem-rows"></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3>Byte-Exact Parity Vectors (`lean/Parity.lean` ↔ SDK)</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Vector</th>
+                    <th>Kind</th>
+                    <th>Outcome</th>
+                  </tr>
+                </thead>
+                <tbody id="parity-rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>CoinStatsSentinel • MIT License • Zero-Dependency SDK + Lean 4.30.0 Kernel + MCP Server</span>
+      </footer>
+    </div>
+
+    <script type="module" src="./src/main.mjs"></script>
+  </body>
+</html>

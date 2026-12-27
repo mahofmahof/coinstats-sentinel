@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.lean-build/
+sdk/dist/
+test-results/
+playwright-report/
+.DS_Store

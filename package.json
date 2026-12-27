@@ -1,0 +1,25 @@
+{
+  "name": "coinstats-sentinel",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "sdk"
+  ],
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "build:sdk": "npm run build -w @coinstatssentinel/sdk",
+    "test:sdk": "npm run test -w @coinstatssentinel/sdk",
+    "verify:lean": "node scripts/verify-lean.mjs",
+    "parity": "node scripts/parity.mjs",
+    "test": "npm run test:sdk && npm run verify:lean && npm run parity",
+    "build": "npm run build:sdk && npm run verify:lean && npm run parity && node scripts/build-site.mjs",
+    "test:browser": "playwright test",
+    "serve": "node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0",
+    "typescript": "5.9.3"
+  }
+}
